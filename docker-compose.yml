@@ -23,9 +23,11 @@ services:
     command: sh -c "npx prisma db push && npm run start:dev"
     ports:
       - "3333:3333"
+    env_file:
+      - ./backend/.env
     environment:
       - DATABASE_URL=postgresql://postgres:password123@postgres:5432/donalds?schema=public
-      # Crie um arquivo .env na mesma pasta do docker-compose se quiser injetar suas chaves
+      # Crie um arquivo .env na pasta backend se quiser injetar suas chaves
       - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY:-your_stripe_test_key}
     volumes:
       - ./backend:/app
