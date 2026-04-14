@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: donalds-postgres-prod
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password123
+      POSTGRES_DB: donalds
+    ports:
+      - "5432:5432"
+    volumes:
+      - donalds-db-data-prod:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: ./backend
+      # By not specifying 'target', it builds the final 'runner' stage in the Dockerfile
+    container_name: donalds-backend-prod
+    restart: always
+    # Wait for DB, sync schema, and start server
+    command: sh -c "npx prisma db push --accept-data-loss && node dist/src/main.js"
+    ports:
+      - "3333:3333"
+    env_file:
+      - ./backend/.env
+    environment:
+      - DATABASE_URL=postgresql://postgres:password123@postgres:5432/donalds?schema=public
+    depends_on:
+      - postgres
+
+  frontend:
+    build:
+      context: ./frontend
+      # By not specifying 'target', it builds and serves the Next.js standalone build
+    container_name: donalds-frontend-prod
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:-http://localhost:3333}
+      - INTERNAL_API_URL=http://backend:3333
+    depends_on:
+      - backend
+
+volumes:
+  donalds-db-data-prod:

@@ -1,6 +1,6 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { ConsumptionMethod } from '@prisma/client';
-import { CheckoutCartProductDto } from './checkout-cart-product.dto';
+import { ApiProperty } from "@nestjs/swagger";
+import { ConsumptionMethod } from "@prisma/client";
+import { CheckoutCartProductDto } from "./checkout-cart-product.dto";
 
 export class CreateCheckoutDto {
   @ApiProperty({ type: [CheckoutCartProductDto] })
